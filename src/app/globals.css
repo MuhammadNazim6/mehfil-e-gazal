@@ -174,9 +174,9 @@ body {
 .btn-gold:hover { transform: scale(1.04); }
 
 /* ---------- Nizamat (host's introduction) ---------- */
-.nizamat-overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1rem; background: rgba(10,5,8,0.82); backdrop-filter: blur(3px); animation: fade 1s ease; }
+.nizamat-overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1rem; background: rgba(10,5,8,0.82); backdrop-filter: blur(3px); animation: fade 0.4s ease; }
 .nizamat-card { max-width: 560px; text-align: center; padding: 2rem 2rem 2.25rem; border: 1px solid var(--gold); border-radius: 12px; background: linear-gradient(180deg, #2a1218, #170b0f); box-shadow: 0 0 80px rgba(201,161,74,0.15); }
-.nizamat-line { opacity: 0; animation: fadeUp 1.2s ease forwards; font-size: 1.15rem; margin-top: 0.75rem; font-style: italic; }
+.nizamat-line { opacity: 0; animation: fadeUp 0.7s ease forwards; font-size: 1.15rem; margin-top: 0.75rem; font-style: italic; }
 .divider { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin: 0.75rem 0; }
 .divider::before, .divider::after { content: ""; height: 1px; width: 80px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
 

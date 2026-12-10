@@ -460,13 +460,12 @@ export default function Mehfil() {
               <Dahlia size={28} />
             </div>
             {daurs[nizamatFor].nizamat.map((line, i) => (
-              <p key={i} className="nizamat-line" style={{ animationDelay: `${0.4 + i * 1.4}s` }}>
+              <p key={i} className="nizamat-line" style={{ animationDelay: `${0.1 + i * 0.35}s` }}>
                 {line}
               </p>
             ))}
             <button
-              className="btn-gold mt-6 nizamat-line"
-              style={{ animationDelay: `${0.4 + daurs[nizamatFor].nizamat.length * 1.4}s` }}
+              className="btn-gold mt-6"
               onClick={closeNizamat}
             >
               Irshaad farmaaiye
@@ -484,19 +483,19 @@ export default function Mehfil() {
             <div className="divider">
               <Shamaa left={0.04} out className="shamaa-small" />
             </div>
-            <p className="nizamat-line" style={{ animationDelay: "0.4s" }}>
+            <p className="nizamat-line" style={{ animationDelay: "0.1s" }}>
               Shamaa bujh chuki hai, aur raat dhal gayi.
             </p>
-            <p className="nizamat-line" style={{ animationDelay: "1.8s" }}>
+            <p className="nizamat-line" style={{ animationDelay: "0.45s" }}>
               Aap aaye, mehfil roshan hui. Shukriya.
             </p>
-            <p className="hand text-xl gold whitespace-pre-line nizamat-line" style={{ animationDelay: "3.2s" }}>
+            <p className="hand text-xl gold whitespace-pre-line nizamat-line" style={{ animationDelay: "0.8s" }}>
               <LafzText text={RUKHSAT_SHER.roman} />
             </p>
-            <p className="text-sm opacity-70 nizamat-line" style={{ animationDelay: "3.6s" }}>
+            <p className="text-sm opacity-70 nizamat-line" style={{ animationDelay: "1s" }}>
               — {RUKHSAT_SHER.poet}
             </p>
-            <div className="flex gap-2 justify-center flex-wrap mt-6 nizamat-line" style={{ animationDelay: "4.6s" }}>
+            <div className="flex gap-2 justify-center flex-wrap mt-6">
               <button className="btn-gold" onClick={phirSe}>
                 Mehfil phir se sajaiye
               </button>
