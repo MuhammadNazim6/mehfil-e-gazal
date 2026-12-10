@@ -80,6 +80,29 @@ export const songs: Song[] = [
     youtubeId: "fEN8FvmLb6o",
     note: "Paro keeps a lamp burning for Devdas, in Shreya Ghoshal's debut film.",
   },
+  {
+    id: "pyar-manga",
+    title: "Pyar Manga Hai Tumhi Se",
+    source: "College Girl",
+    year: 1978,
+    singers: "Kishore Kumar",
+    mood: "ishq",
+    category: "mehmaan",
+    youtubeId: "xPl-cM2dDj0",
+    note: "Kishore da asks for love, and only from you: a bright, easy 1978 romance.",
+  },
+  {
+    id: "ilam-manjin",
+    title: "Ilam Manjin Kulirumay (Yesudas)",
+    poet: "Mankombu Gopalakrishnan",
+    source: "Ninnishtam Ennishtam (Malayalam; music: Kannur Rajan)",
+    year: 1986,
+    singers: "K.J. Yesudas",
+    mood: "judaai",
+    category: "mehmaan",
+    youtubeId: "FQ9aWbs7_og", // the sad, male version (Tharangini); the happy version is MdQNif71K4c
+    note: "A guest from Kerala: Yesudas, in the film's sad version, a cuckoo in the cool of the first mist.",
+  },
 
   // ---------------- Ghalib ----------------
   {
@@ -1084,10 +1107,10 @@ export const mehfil: Daur[] = [
     title: "Mehmaan ki Awaaz",
     nizamat: [
       "Mehfil sajne se pehle, kuch mehmaanon ki awaaz.",
-      "Teen mehmaan, teen zamaane: Gumnaam ka Rafi, Satya ka Bhupinder, aur Devdas ki Paro.",
-      "Iske baad shamaa Jagjit Singh ki taraf badhegi.",
+      "Gumnaam ka Rafi, College Girl ke Kishore da, Kerala se Yesudas, Satya ka Bhupinder, aur Devdas ki Paro.",
+      "Aur phir Jagjit aur Chitra, us mod se jahaan se yeh safar shuru hua tha. Uske baad shamaa unhi ki.",
     ],
-    songs: pick(["jaane-chaman", "badalon-se", "silsila-chahat"]),
+    songs: pick(["jaane-chaman", "pyar-manga", "ilam-manjin", "badalon-se", "silsila-chahat", "us-mod-se"]),
   },
   {
     id: "ghalib",
