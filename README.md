@@ -3,8 +3,8 @@
 An evening with Jagjit Singh, Gulzar and Ghalib: a concert in four sets (daur)
 with a host's introductions, a spinning record, a diary page of couplets, a
 song collection (Khazana), and a Baithak with a couplet game, a mood picker
-a personal notebook (bayaaz), and a playable tanpura with an audience murmur,
-applause and gramophone crackle, all synthesised in the browser.
+a personal notebook (bayaaz), and an ambience of audience murmur, applause
+and gramophone crackle, all synthesised in the browser.
 
 ## Run
 

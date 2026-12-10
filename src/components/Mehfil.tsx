@@ -180,7 +180,7 @@ export default function Mehfil() {
           ? !sp.state.paused && spUri !== null && sp.state.uri === spUri
           : false;
 
-  // The tanpura sinks under a song and the audience falls quiet; both return in the silence.
+  // The audience falls quiet when a song starts and talks again in the pauses.
   const setSongPlaying = fiza.setSongPlaying;
   useEffect(() => setSongPlaying(isPlaying), [isPlaying, setSongPlaying]);
 
@@ -575,8 +575,8 @@ export default function Mehfil() {
           )}
 
           <div className="grid grid-cols-2 gap-2 mt-4">
-            <button className={`chip ${fiza.tanpuraOn ? "chip-on" : ""}`} onClick={fiza.toggleTanpura}>
-              {fiza.tanpuraOn ? "Tanpura rokiye" : "Tanpura chhediye"}
+            <button className={`chip ${fiza.murmurOn ? "chip-on" : ""}`} onClick={fiza.toggleMurmur}>
+              {fiza.murmurOn ? "Mehfil khamosh" : "Mehfil ki guftagu"}
             </button>
             <button className={`chip ${dim ? "chip-on" : ""}`} onClick={() => setDim((d) => !d)}>
               {dim ? "Roshni badhaiye" : "Roshni dheemi"}
