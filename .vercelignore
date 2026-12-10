@@ -1,0 +1,7 @@
+.npmrc
+.env*
+!.env.example
+node_modules
+.next
+public/songs/*
+!public/songs/README.txt
