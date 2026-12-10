@@ -380,3 +380,29 @@ body {
 .daad-input:focus { outline: none; border-color: var(--gold); }
 .install-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; list-style: decimal; }
 .install-steps b { color: var(--gold-soft); font-weight: 600; }
+
+/* ---------- Postcards ---------- */
+.diary-actions { display: flex; justify-content: flex-end; gap: 1rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.diary-actions .heart { margin: 0; }
+.postcard-modal {
+  width: min(440px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1rem 1.1rem 1.2rem;
+  border: 1px solid var(--gold); border-radius: 12px; background: linear-gradient(180deg, #2a1218, #170b0f);
+}
+.postcard-preview { aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: 6px; overflow: hidden; background: rgba(0,0,0,0.3); }
+.postcard-preview img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- Song links and Nazr (a mehfil for someone) ---------- */
+.share-link { font-size: 0.9rem; color: var(--gold-soft); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.share-link:hover { color: var(--gold); }
+.nazr-card { display: grid; gap: 1.25rem; max-width: 980px; margin: 0 auto; }
+@media (min-width: 800px) { .nazr-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .nazr-send { grid-column: 1 / -1; } }
+.nazr-field { display: grid; gap: 0.3rem; }
+.nazr-field > span, .nazr-label { color: var(--gold-soft); font-size: 0.9rem; }
+.nazr-chosen { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.nazr-chosen li { display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0.6rem; border-radius: 6px; background: rgba(201,161,74,0.15); font-size: 0.95rem; }
+.nazr-chosen button { opacity: 0.6; cursor: pointer; }
+.nazr-chosen button:hover { opacity: 1; }
+.nazr-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.nazr-results button { display: flex; gap: 0.5rem; align-items: center; width: 100%; text-align: left; padding: 0.35rem 0.6rem; border-radius: 6px; cursor: pointer; }
+.nazr-results button:hover { background: rgba(138,28,43,0.4); }
+.nazr-send { display: grid; gap: 0.6rem; padding-top: 1rem; border-top: 1px dashed rgba(201,161,74,0.35); }

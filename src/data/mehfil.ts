@@ -56,6 +56,30 @@ export const songs: Song[] = [
     youtubeId: "H5rLzVNMxRM",
     note: "A guest opens the evening: Rafi sahab and Sharda, a playful duet from the thriller Gumnaam.",
   },
+  {
+    id: "badalon-se",
+    title: "Badalon Se Kaat Kaat Ke",
+    poet: "Gulzar",
+    source: "Satya (music: Vishal Bhardwaj)",
+    year: 1998,
+    singers: "Bhupinder Singh",
+    mood: "ishq",
+    category: "mehmaan",
+    youtubeId: "4AHaec0CPVk",
+    note: "Gulzar's lines in Bhupinder's voice: a gangster's shy love song in Satya, cutting names out of clouds.",
+  },
+  {
+    id: "silsila-chahat",
+    title: "Silsila Ye Chahat Ka",
+    poet: "Nusrat Badr",
+    source: "Devdas (music: Ismail Darbar)",
+    year: 2002,
+    singers: "Shreya Ghoshal",
+    mood: "ishq",
+    category: "mehmaan",
+    youtubeId: "fEN8FvmLb6o",
+    note: "Paro keeps a lamp burning for Devdas, in Shreya Ghoshal's debut film.",
+  },
 
   // ---------------- Ghalib ----------------
   {
@@ -1059,11 +1083,11 @@ export const mehfil: Daur[] = [
     name: "Aaghaaz",
     title: "Mehmaan ki Awaaz",
     nizamat: [
-      "Mehfil sajne se pehle, ek mehmaan ki awaaz.",
-      "Saal 1965, film Gumnaam. Rafi sahab aur Sharda, aur Shankar-Jaikishan ki dhun.",
+      "Mehfil sajne se pehle, kuch mehmaanon ki awaaz.",
+      "Teen mehmaan, teen zamaane: Gumnaam ka Rafi, Satya ka Bhupinder, aur Devdas ki Paro.",
       "Iske baad shamaa Jagjit Singh ki taraf badhegi.",
     ],
-    songs: pick(["jaane-chaman"]),
+    songs: pick(["jaane-chaman", "badalon-se", "silsila-chahat"]),
   },
   {
     id: "ghalib",

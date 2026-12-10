@@ -11,6 +11,7 @@ import { Cosmos, Dahlia } from "./Ornaments";
 type Props = {
   onPlay: (item: StageItem) => void;
   onWah: (text: string) => void;
+  onCard: (s: Sher) => void;
   bayaaz: { items: Sher[]; has: (s: Sher) => boolean; toggle: (s: Sher) => void };
   fiza: ReturnType<typeof useFiza>;
 };
@@ -33,7 +34,7 @@ function newRound(): Round {
 }
 
 /** Bait-bazi: complete the couplet. */
-function SherMukammal({ onWah, bayaaz }: Pick<Props, "onWah" | "bayaaz">) {
+function SherMukammal({ onWah, onCard, bayaaz }: Pick<Props, "onWah" | "onCard" | "bayaaz">) {
   const [round, setRound] = useState<Round | null>(null);
   const [score, setScore] = useState({ right: 0, played: 0, streak: 0 });
 
@@ -82,6 +83,9 @@ function SherMukammal({ onWah, bayaaz }: Pick<Props, "onWah" | "bayaaz">) {
                 <button className="chip" onClick={() => bayaaz.toggle(round.sher)}>
                   {bayaaz.has(round.sher) ? "♥ Bayaaz mein hai" : "♡ Bayaaz mein likhiye"}
                 </button>
+                <button className="chip" onClick={() => onCard(round.sher)}>
+                  ✉ Postcard
+                </button>
               </div>
             </div>
           )}
@@ -123,7 +127,7 @@ function DilKaHaal({ onPlay }: Pick<Props, "onPlay">) {
 }
 
 /** The saved couplets. */
-function MeriBayaaz({ bayaaz }: Pick<Props, "bayaaz">) {
+function MeriBayaaz({ bayaaz, onCard }: Pick<Props, "bayaaz" | "onCard">) {
   return (
     <div className="baithak-card bayaaz">
       <p className="eyebrow !text-[#5a1220]">Bayaaz</p>
@@ -139,9 +143,14 @@ function MeriBayaaz({ bayaaz }: Pick<Props, "bayaaz">) {
               </p>
               <div className="flex justify-between items-center text-xs mt-1">
                 <span className="opacity-70">— {s.poet}</span>
-                <button onClick={() => bayaaz.toggle(s)} className="opacity-60 hover:opacity-100">
-                  mitaaiye
-                </button>
+                <span className="flex gap-3">
+                  <button onClick={() => onCard(s)} className="opacity-60 hover:opacity-100">
+                    postcard
+                  </button>
+                  <button onClick={() => bayaaz.toggle(s)} className="opacity-60 hover:opacity-100">
+                    mitaaiye
+                  </button>
+                </span>
               </div>
             </li>
           ))}
@@ -164,9 +173,9 @@ export default function Baithak(props: Props) {
       </div>
       <div className="baithak-grid">
         <DilKaHaal onPlay={props.onPlay} />
-        <SherMukammal onWah={props.onWah} bayaaz={props.bayaaz} />
+        <SherMukammal onWah={props.onWah} onCard={props.onCard} bayaaz={props.bayaaz} />
         <FizaCard fiza={props.fiza} />
-        <MeriBayaaz bayaaz={props.bayaaz} />
+        <MeriBayaaz bayaaz={props.bayaaz} onCard={props.onCard} />
       </div>
     </section>
   );

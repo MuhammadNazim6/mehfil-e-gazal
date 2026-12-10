@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ashaar, mehfil, moods, songs as allSongs } from "@/data/mehfil";
+import { ashaar, mehfil, moods, songs as allSongs, type Daur, type Sher, type Song } from "@/data/mehfil";
 import { useBayaaz } from "@/hooks/useBayaaz";
 import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
 import { useFiza } from "@/hooks/useFiza";
@@ -14,6 +14,8 @@ import Baithak from "./Baithak";
 import Daad, { daadEnabled, daadLink } from "./Daad";
 import Khazana from "./Khazana";
 import LafzText from "./Lafz";
+import NazrBanaiye, { nazrDaur, readLink, type Nazr } from "./Nazr";
+import Postcard from "./Postcard";
 import { Cosmos, Dahlia, Diya, Marigold, Paisley, PaisleyBorder, Shamaa } from "./Ornaments";
 
 type Script = "urdu" | "roman" | "meaning";
@@ -21,7 +23,7 @@ type Bubble = { id: number; text: string; x: number };
 type Engine = "spotify" | "file" | "youtube" | "none";
 type Zariya = "youtube" | "spotify";
 
-const flat = mehfil.flatMap((d, daurIndex) => d.songs.map((song) => ({ item: fromSong(song), daurIndex })));
+const toFlat = (daurs: Daur[]) => daurs.flatMap((d, daurIndex) => d.songs.map((song) => ({ item: fromSong(song), daurIndex })));
 
 const ytSearch = (s: StageItem) =>
   `https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.title} ${s.singers}`)}`;
@@ -55,13 +57,21 @@ export default function Mehfil() {
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [sherIndex, setSherIndex] = useState(0);
   const [rukhsat, setRukhsat] = useState(false); // the night is over
+  const [nazr, setNazr] = useState<Nazr | null>(null); // a mehfil someone made for the visitor
+  const [geetInvite, setGeetInvite] = useState<Song | null>(null); // a single shared song
+  const [linkRead, setLinkRead] = useState(false);
+  const [postcard, setPostcard] = useState<Sher | null>(null);
+  const closePostcard = useCallback(() => setPostcard(null), []);
+
+  const daurs = useMemo(() => (nazr ? [nazrDaur(nazr)] : mehfil), [nazr]);
+  const flat = useMemo(() => toFlat(daurs), [daurs]);
   const audio = useRef<HTMLAudioElement>(null);
   const bubbleId = useRef(0);
   const [spResolved, setSpResolved] = useState<{ key: string; uri: string } | null>(null);
 
   const { item: programmeItem, daurIndex } = flat[index];
   const item = extra ?? programmeItem;
-  const daur = mehfil[daurIndex];
+  const daur = daurs[daurIndex];
   const mood = item.mood ? moods[item.mood] : null;
   const spUri = spResolved?.key === item.key ? spResolved.uri : null;
   const fiza = useFiza();
@@ -75,7 +85,7 @@ export default function Mehfil() {
       setExtra(null);
       setIndex(n);
     },
-    [index],
+    [index, flat],
   );
 
   const next = useCallback(() => {
@@ -84,7 +94,7 @@ export default function Mehfil() {
       setQueue((q) => q.slice(1));
     } else if (index + 1 >= flat.length) setRukhsat(true);
     else goTo(index + 1);
-  }, [queue, goTo, index]);
+  }, [queue, goTo, index, flat.length]);
 
   const engineRef = useRef<Engine>("none");
   const clap = fiza.clap;
@@ -118,6 +128,19 @@ export default function Mehfil() {
   useEffect(() => {
     engineRef.current = engine;
   }, [engine]);
+
+  // A shared link: a whole mehfil made for someone (?songs=...), or one song (?geet=...).
+  useEffect(() => {
+    const { nazr: n, geet } = readLink(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (n) setNazr(n);
+    else if (geet) {
+      setGeetInvite(geet);
+      setExtra(fromSong(geet));
+    }
+    setLinkRead(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   // Remember the chosen source.
   useEffect(() => {
@@ -281,10 +304,38 @@ export default function Mehfil() {
 
   const enter = () => {
     setEntered(true);
-    setNizamatFor(0);
     setWantPlay(true);
     void sp.activate();
+    if (geetInvite) start(); // a shared song plays straight away
+    else setNizamatFor(0);
   };
+
+  /** Leave a shared mehfil for the full evening. */
+  const pooriMehfil = () => {
+    window.history.replaceState(null, "", window.location.pathname);
+    setNazr(null);
+    setGeetInvite(null);
+    setExtra(null);
+    setRukhsat(false);
+    setIndex(0);
+    setNizamatFor(0);
+  };
+
+  const shareSong = async () => {
+    const url = `${window.location.origin}/?geet=${encodeURIComponent(item.key)}`;
+    const nav = navigator as Navigator & { share?: Navigator["share"] };
+    if (nav.share) {
+      await nav.share({ title: item.title, text: `${item.title} · Mehfil-e-Ghazal`, url }).catch(() => {});
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      react("Link copy ho gaya");
+    } catch {
+      react("Copy nahin ho saka");
+    }
+  };
+  const isCatalogue = allSongs.some((s) => s.id === item.key);
 
   const closeNizamat = () => {
     setNizamatFor(null);
@@ -366,14 +417,33 @@ export default function Mehfil() {
       <div className={`parda ${entered ? "open" : ""}`}>
         <div className="parda-half left" />
         <div className="parda-half right" />
-        {!entered && (
+        {!entered && linkRead && (
           <div className="parda-card">
             <Paisley size={50} />
-            <p className="urdu text-3xl">محفلِ غزل</p>
-            <h1 className="display text-5xl md:text-6xl">Mehfil-e-Ghazal</h1>
-            <p className="italic opacity-80">Ek shaam, Jagjit Singh aur Gulzar ke naam</p>
+            {nazr ? (
+              <>
+                <p className="eyebrow mt-2">Ek mehfil, aapke naam</p>
+                <h1 className="display text-5xl md:text-6xl">{nazr.to ? `${nazr.to} ke Liye` : "Aapke Liye"}</h1>
+                <p className="italic opacity-80">
+                  {nazr.from ? `${nazr.from} ki taraf se` : "Kisi apne ki taraf se"} · {nazr.songs.length} geet
+                </p>
+                {nazr.note && <p className="hand text-xl gold mt-4 max-w-md">“{nazr.note}”</p>}
+              </>
+            ) : geetInvite ? (
+              <>
+                <p className="eyebrow mt-2">Kisi ne aapko ek geet bheja hai</p>
+                <h1 className="display text-4xl md:text-5xl">{geetInvite.title}</h1>
+                <p className="italic opacity-80">{geetInvite.singers}</p>
+              </>
+            ) : (
+              <>
+                <p className="urdu text-3xl">محفلِ غزل</p>
+                <h1 className="display text-5xl md:text-6xl">Mehfil-e-Ghazal</h1>
+                <p className="italic opacity-80">Ek shaam, Jagjit Singh aur Gulzar ke naam</p>
+              </>
+            )}
             <button className="btn-gold mt-6" onClick={enter}>
-              Mehfil shuru karein
+              {geetInvite ? "Suniye" : "Mehfil shuru karein"}
             </button>
             <p className="mt-3 text-xs opacity-60">Roshni dheemi kijiye, chai haath mein rakhiye.</p>
           </div>
@@ -384,19 +454,19 @@ export default function Mehfil() {
       {entered && nizamatFor !== null && (
         <div className="nizamat-overlay" onClick={closeNizamat}>
           <div className="nizamat-card" onClick={(e) => e.stopPropagation()}>
-            <p className="eyebrow">{mehfil[nizamatFor].name}</p>
-            <h2 className="display text-4xl">{mehfil[nizamatFor].title}</h2>
+            <p className="eyebrow">{daurs[nizamatFor].name}</p>
+            <h2 className="display text-4xl">{daurs[nizamatFor].title}</h2>
             <div className="divider">
               <Dahlia size={28} />
             </div>
-            {mehfil[nizamatFor].nizamat.map((line, i) => (
+            {daurs[nizamatFor].nizamat.map((line, i) => (
               <p key={i} className="nizamat-line" style={{ animationDelay: `${0.4 + i * 1.4}s` }}>
                 {line}
               </p>
             ))}
             <button
               className="btn-gold mt-6 nizamat-line"
-              style={{ animationDelay: `${0.4 + mehfil[nizamatFor].nizamat.length * 1.4}s` }}
+              style={{ animationDelay: `${0.4 + daurs[nizamatFor].nizamat.length * 1.4}s` }}
               onClick={closeNizamat}
             >
               Irshaad farmaaiye
@@ -456,6 +526,10 @@ export default function Mehfil() {
           ·{" "}
           <a href="#khazana" className="underline underline-offset-4 gold">
             Khazana ↓
+          </a>{" "}
+          ·{" "}
+          <a href="#nazr" className="underline underline-offset-4 gold">
+            Kisi ke naam ↓
           </a>
         </p>
       </header>
@@ -552,6 +626,13 @@ export default function Mehfil() {
               </button>
             ))}
           </div>
+          {isCatalogue && (
+            <p className="text-center mt-3">
+              <button className="share-link" onClick={() => void shareSong()}>
+                ↗ Yeh geet kisi ko bhejiye
+              </button>
+            </p>
+          )}
         </section>
 
         {/* Diary page: the sher and a note */}
@@ -572,9 +653,14 @@ export default function Mehfil() {
               </p>
               <p className="sher-poet">— {sher.poet}</p>
               {script === "roman" && <p className="lafz-hint">Bindiyon waale lafz par tap kijiye, matlab dikhega</p>}
-              <button className="heart" onClick={() => bayaaz.toggle(sher)} aria-label="Bayaaz mein likhiye">
-                {bayaaz.has(sher) ? "♥ Bayaaz mein hai" : "♡ Bayaaz mein likhiye"}
-              </button>
+              <div className="diary-actions">
+                <button className="heart" onClick={() => setPostcard(sher)}>
+                  ✉ Postcard banaiye
+                </button>
+                <button className="heart" onClick={() => bayaaz.toggle(sher)} aria-label="Bayaaz mein likhiye">
+                  {bayaaz.has(sher) ? "♥ Bayaaz mein hai" : "♡ Bayaaz mein likhiye"}
+                </button>
+              </div>
             </>
           ) : (
             <p className="hand text-xl opacity-80 pl-6" key={item.key}>
@@ -615,7 +701,7 @@ export default function Mehfil() {
           </div>
           )}
 
-          {mehfil.map((d, di) => (
+          {daurs.map((d, di) => (
             <div key={d.id} className="mt-3">
               <p className="eyebrow">
                 {d.name} · {d.title}
@@ -646,6 +732,12 @@ export default function Mehfil() {
               </ol>
             </div>
           ))}
+
+          {(nazr || geetInvite) && (
+            <button className="chip w-full mt-3" onClick={pooriMehfil}>
+              Poori mehfil suniye →
+            </button>
+          )}
 
           {queue.length > 0 && (
             <div className="mt-4">
@@ -699,7 +791,9 @@ export default function Mehfil() {
         </nav>
       </main>
 
-      <Baithak onPlay={playNow} onWah={react} bayaaz={bayaaz} fiza={fiza} />
+      <Baithak onPlay={playNow} onWah={react} onCard={setPostcard} bayaaz={bayaaz} fiza={fiza} />
+
+      <NazrBanaiye onToast={react} />
 
       <Khazana spotifyStatus={sp.status} spotifyError={sp.error} onPlay={playNow} onQueue={enqueue} currentKey={item.key} />
 
@@ -714,6 +808,9 @@ export default function Mehfil() {
           <button className="ml-2 gold" onClick={() => bayaaz.toggle(ashaar[sherIndex])} aria-label="Bayaaz mein likhiye">
             {bayaaz.has(ashaar[sherIndex]) ? "♥" : "♡"}
           </button>
+          <button className="ml-3 underline underline-offset-2" onClick={() => setPostcard(ashaar[sherIndex])}>
+            postcard
+          </button>
           <button className="ml-3 underline underline-offset-2" onClick={() => setSherIndex((i) => (i + 1) % ashaar.length)}>
             agla sher
           </button>
@@ -721,6 +818,8 @@ export default function Mehfil() {
       </footer>
 
       <PaisleyBorder flip />
+
+      {postcard && <Postcard sher={postcard} onClose={closePostcard} />}
     </div>
   );
 }
