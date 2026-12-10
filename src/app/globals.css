@@ -333,3 +333,50 @@ body {
 .fiza-toggles label { display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; font-size: 0.95rem; line-height: 1.35; }
 .fiza-toggles input { margin-top: 0.25rem; accent-color: var(--gold); width: 18px; height: 18px; flex-shrink: 0; }
 .fiza-toggles small { display: block; opacity: 0.6; font-size: 0.78rem; }
+
+/* ---------- Lughat: tap a word for its meaning ---------- */
+.lafz {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help;
+  text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+.lafz:hover, .lafz.on { text-decoration-style: solid; text-decoration-color: var(--gold); }
+.lafz:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+.lafz-card {
+  position: fixed; z-index: 60; width: 240px; transform: translateY(calc(-100% - 8px));
+  display: grid; gap: 0.2rem; padding: 0.6rem 0.8rem; border-radius: 10px; text-align: left;
+  border: 1px solid var(--gold); background: linear-gradient(180deg, #2a1218, #170b0f); color: var(--paper);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.55); font-family: var(--font-serif), Georgia, serif; font-size: 0.95rem;
+  line-height: 1.35; white-space: normal; animation: fade 0.2s ease;
+}
+.lafz-card.below { transform: translateY(8px); }
+.lafz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.lafz-head b { color: var(--gold-soft); font-size: 1.05rem; }
+.lafz-head .urdu { font-size: 1rem; line-height: 1.9; }
+.lafz-m { font-style: italic; opacity: 0.9; }
+.lafz-hint { font-size: 0.75rem; font-style: italic; opacity: 0.55; text-align: right; margin-top: 0.25rem; }
+
+/* ---------- Shamaa-e-mehfil: the candle that burns down ---------- */
+.shamaa-head { display: flex; align-items: flex-end; gap: 0.75rem; justify-content: center; }
+.shamaa { width: 38px; height: auto; flex-shrink: 0; }
+.shamaa-small { width: 30px; height: auto; }
+.shamaa-flame { animation: flicker 2.4s ease-in-out infinite; }
+.shamaa-halo { animation: halo 3s ease-in-out infinite; }
+.shamaa-smoke { stroke-dasharray: 60; animation: smoke 3.5s ease-out infinite; }
+@keyframes flicker { 0%,100% { transform: scale(1, 1) rotate(0deg); } 30% { transform: scale(0.95, 1.06) rotate(-2deg); } 60% { transform: scale(1.04, 0.96) rotate(2deg); } }
+@keyframes halo { 0%,100% { opacity: 0.8; } 50% { opacity: 1; } }
+@keyframes smoke { from { stroke-dashoffset: 60; opacity: 0.8; } to { stroke-dashoffset: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shamaa-flame, .shamaa-halo, .shamaa-smoke { animation: none; } }
+
+/* ---------- Neend: sleep timer ---------- */
+.neend { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed rgba(201,161,74,0.35); }
+
+/* ---------- Daad and install ---------- */
+.daad-input {
+  width: 100%; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid rgba(201,161,74,0.5);
+  background: #1f1015; color: var(--paper); font: inherit; font-size: 16px; resize: vertical;
+}
+.daad-input::placeholder { color: rgba(243,227,195,0.45); }
+.daad-input:focus { outline: none; border-color: var(--gold); }
+.install-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; list-style: decimal; }
+.install-steps b { color: var(--gold-soft); font-weight: 600; }

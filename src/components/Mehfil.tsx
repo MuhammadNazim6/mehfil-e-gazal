@@ -5,13 +5,16 @@ import { ashaar, mehfil, moods, songs as allSongs } from "@/data/mehfil";
 import { useBayaaz } from "@/hooks/useBayaaz";
 import { useSpotifyPlayer } from "@/hooks/useSpotifyPlayer";
 import { useFiza } from "@/hooks/useFiza";
+import { useNeend, type NeendMode } from "@/hooks/useNeend";
 import { useYouTubePlayer } from "@/hooks/useYouTubePlayer";
 import { SPOTIFY_ENABLED } from "@/lib/features";
 import { albumArt, findTrack } from "@/lib/spotify";
 import { fromSong, type StageItem } from "@/lib/stage";
 import Baithak from "./Baithak";
+import Daad, { daadEnabled, daadLink } from "./Daad";
 import Khazana from "./Khazana";
-import { Cosmos, Dahlia, Diya, Marigold, Paisley, PaisleyBorder } from "./Ornaments";
+import LafzText from "./Lafz";
+import { Cosmos, Dahlia, Diya, Marigold, Paisley, PaisleyBorder, Shamaa } from "./Ornaments";
 
 type Script = "urdu" | "roman" | "meaning";
 type Bubble = { id: number; text: string; x: number };
@@ -22,6 +25,16 @@ const flat = mehfil.flatMap((d, daurIndex) => d.songs.map((song) => ({ item: fro
 
 const ytSearch = (s: StageItem) =>
   `https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.title} ${s.singers}`)}`;
+
+// Mir's farewell, for the end of the night (public domain).
+const RUKHSAT_SHER = { roman: "Ab to jaate hain but-kade se Mir\nPhir milenge agar khuda laaya", poet: "Mir Taqi Mir" };
+
+const NEEND: { mode: Exclude<NeendMode, null>; label: string }[] = [
+  { mode: 15, label: "15 min" },
+  { mode: 30, label: "30 min" },
+  { mode: 60, label: "1 ghanta" },
+  { mode: "song", label: "Is geet ke baad" },
+];
 
 const fmt = (t: number) => (Number.isFinite(t) && t > 0 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "0:00");
 
@@ -41,6 +54,7 @@ export default function Mehfil() {
   const [dim, setDim] = useState(false);
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [sherIndex, setSherIndex] = useState(0);
+  const [rukhsat, setRukhsat] = useState(false); // the night is over
   const audio = useRef<HTMLAudioElement>(null);
   const bubbleId = useRef(0);
   const [spResolved, setSpResolved] = useState<{ key: string; uri: string } | null>(null);
@@ -68,15 +82,18 @@ export default function Mehfil() {
     if (queue.length) {
       setExtra(queue[0]);
       setQueue((q) => q.slice(1));
-    } else goTo(index + 1);
+    } else if (index + 1 >= flat.length) setRukhsat(true);
+    else goTo(index + 1);
   }, [queue, goTo, index]);
 
   const engineRef = useRef<Engine>("none");
   const clap = fiza.clap;
+  const sleepAfterSong = useRef<() => boolean>(() => false); // set once the sleep timer exists, below
   const onEnded = useCallback(
     (from: Engine) => {
       if (engineRef.current !== from) return;
       clap(3.2, 18); // taaliyan as the song ends
+      if (sleepAfterSong.current()) return;
       next();
     },
     [next, clap],
@@ -225,14 +242,42 @@ export default function Mehfil() {
 
   const prev = () => (extra ? setExtra(null) : goTo(index - 1));
 
-  // Entering a new daur pauses the music while the host speaks.
+  // Entering a new daur pauses the music while the host speaks; so does the end of the night.
   useEffect(() => {
-    if (nizamatFor === null) return;
+    if (nizamatFor === null && !rukhsat) return;
     audio.current?.pause();
     yt.pause();
     if (sp.status === "ready") void sp.pause();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nizamatFor]);
+  }, [nizamatFor, rukhsat]);
+
+  // Neend: the sleep timer fades the music out, then stops it and quiets the room.
+  const neend = useNeend({
+    fade: (level) => {
+      if (audio.current) audio.current.volume = level;
+      yt.setVolume(level);
+    },
+    sleep: () => {
+      stop();
+      setWantPlay(false);
+      if (fiza.murmurOn) fiza.toggleMurmur();
+      react("Shab bakhair ☾");
+    },
+  });
+  useEffect(() => {
+    sleepAfterSong.current = neend.songEnded;
+  });
+
+  // The shamaa burns down as the programme goes on.
+  const songPart = !extra && time.dur > 0 ? Math.min(1, time.cur / time.dur) : 0;
+  const waxLeft = rukhsat ? 0.04 : 1 - (index + songPart) / flat.length;
+  const songsLeft = flat.length - index - (extra ? 0 : 1);
+
+  const phirSe = () => {
+    setRukhsat(false);
+    setWantPlay(true);
+    goTo(0);
+  };
 
   const enter = () => {
     setEntered(true);
@@ -356,6 +401,44 @@ export default function Mehfil() {
             >
               Irshaad farmaaiye
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* The end of the night */}
+      {rukhsat && (
+        <div className="nizamat-overlay" onClick={() => setRukhsat(false)}>
+          <div className="nizamat-card" onClick={(e) => e.stopPropagation()}>
+            <p className="eyebrow">Rukhsat</p>
+            <h2 className="display text-4xl">Shab Bakhair</h2>
+            <div className="divider">
+              <Shamaa left={0.04} out className="shamaa-small" />
+            </div>
+            <p className="nizamat-line" style={{ animationDelay: "0.4s" }}>
+              Shamaa bujh chuki hai, aur raat dhal gayi.
+            </p>
+            <p className="nizamat-line" style={{ animationDelay: "1.8s" }}>
+              Aap aaye, mehfil roshan hui. Shukriya.
+            </p>
+            <p className="hand text-xl gold whitespace-pre-line nizamat-line" style={{ animationDelay: "3.2s" }}>
+              <LafzText text={RUKHSAT_SHER.roman} />
+            </p>
+            <p className="text-sm opacity-70 nizamat-line" style={{ animationDelay: "3.6s" }}>
+              — {RUKHSAT_SHER.poet}
+            </p>
+            <div className="flex gap-2 justify-center flex-wrap mt-6 nizamat-line" style={{ animationDelay: "4.6s" }}>
+              <button className="btn-gold" onClick={phirSe}>
+                Mehfil phir se sajaiye
+              </button>
+              <button className="chip" onClick={() => setRukhsat(false)}>
+                Thodi der aur
+              </button>
+              {daadEnabled && (
+                <a className="chip" href={daadLink()}>
+                  ✉ Daad dijiye
+                </a>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -485,9 +568,10 @@ export default function Mehfil() {
           {sher && scriptText ? (
             <>
               <p className={`sher ${script === "urdu" && sher.urdu ? "urdu" : "hand"}`} key={`${item.key}-${script}`}>
-                {scriptText}
+                {script === "roman" ? <LafzText text={scriptText} /> : scriptText}
               </p>
               <p className="sher-poet">— {sher.poet}</p>
+              {script === "roman" && <p className="lafz-hint">Bindiyon waale lafz par tap kijiye, matlab dikhega</p>}
               <button className="heart" onClick={() => bayaaz.toggle(sher)} aria-label="Bayaaz mein likhiye">
                 {bayaaz.has(sher) ? "♥ Bayaaz mein hai" : "♡ Bayaaz mein likhiye"}
               </button>
@@ -503,7 +587,15 @@ export default function Mehfil() {
 
         {/* Programme */}
         <nav className="programme">
-          <h3 className="display text-2xl text-center">Aaj ki Mehfil</h3>
+          <div className="shamaa-head">
+            <Shamaa left={waxLeft} out={rukhsat} className="shamaa" />
+            <div>
+              <h3 className="display text-2xl">Aaj ki Mehfil</h3>
+              <p className="text-sm opacity-70">
+                {rukhsat ? "Shamaa bujh gayi. Shab bakhair." : songsLeft > 0 ? `Shamaa jal rahi hai · ${songsLeft} geet baaqi` : "Shamaa aakhri saans par · aakhri geet"}
+              </p>
+            </div>
+          </div>
 
           {SPOTIFY_ENABLED && (
           <div className="zariya">
@@ -582,6 +674,28 @@ export default function Mehfil() {
               {dim ? "Roshni badhaiye" : "Roshni dheemi"}
             </button>
           </div>
+
+          <div className="neend">
+            <p className="eyebrow">☾ Neend ka waqt</p>
+            {neend.mode === null ? (
+              <div className="flex flex-wrap gap-1.5 mt-1.5">
+                {NEEND.map((n) => (
+                  <button key={n.label} className="chip chip-sm" onClick={() => neend.choose(n.mode)}>
+                    {n.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm mt-1.5 flex items-center gap-2 flex-wrap">
+                <span className="gold">
+                  {neend.mode === "song" ? "Is geet ke baad mehfil so jayegi" : `${fmt(neend.left)} mein mehfil dheere se so jayegi`}
+                </span>
+                <button className="chip chip-sm" onClick={() => neend.choose(null)}>
+                  Rehne dijiye
+                </button>
+              </p>
+            )}
+          </div>
         </nav>
       </main>
 
@@ -589,9 +703,11 @@ export default function Mehfil() {
 
       <Khazana spotifyStatus={sp.status} spotifyError={sp.error} onPlay={playNow} onQueue={enqueue} currentKey={item.key} />
 
+      <Daad />
+
       <footer className="footer">
         <p className="hand text-lg whitespace-pre-line" key={sherIndex}>
-          {ashaar[sherIndex].roman}
+          <LafzText text={ashaar[sherIndex].roman} />
         </p>
         <p className="text-xs opacity-60">
           — {ashaar[sherIndex].poet}{" "}

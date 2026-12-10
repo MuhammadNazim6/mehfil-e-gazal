@@ -1,6 +1,6 @@
 # Mehfil-e-Ghazal
 
-An evening with Jagjit Singh, Gulzar and Ghalib: a concert in four sets (daur)
+An evening with Jagjit Singh, Gulzar and Ghalib: a concert in four sets (daur), opened by a guest song,
 with a host's introductions, a spinning record, a diary page of couplets, a
 song collection (Khazana), and a Baithak with a couplet game, a mood picker
 a personal notebook (bayaaz), and an ambience of audience murmur, applause

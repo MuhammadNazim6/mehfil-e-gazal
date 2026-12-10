@@ -5,6 +5,7 @@ import { ashaar, moods, songs, type Mood, type Sher } from "@/data/mehfil";
 import { fromSong, type StageItem } from "@/lib/stage";
 import type { useFiza } from "@/hooks/useFiza";
 import FizaCard from "./Fiza";
+import LafzText from "./Lafz";
 import { Cosmos, Dahlia } from "./Ornaments";
 
 type Props = {
@@ -56,7 +57,9 @@ function SherMukammal({ onWah, bayaaz }: Pick<Props, "onWah" | "bayaaz">) {
         </button>
       ) : (
         <>
-          <p className="hand text-xl gold mb-3">“{lines(round.sher)[0]}”</p>
+          <p className="hand text-xl gold mb-3">
+            “<LafzText text={lines(round.sher)[0]} />”
+          </p>
           <div className="grid gap-2">
             {round.options.map((o) => {
               const isRight = o === lines(round.sher)[1];
@@ -131,7 +134,9 @@ function MeriBayaaz({ bayaaz }: Pick<Props, "bayaaz">) {
         <ul className="mt-2 space-y-3 max-h-80 overflow-y-auto pr-1">
           {bayaaz.items.map((s) => (
             <li key={s.roman} className="bayaaz-item">
-              <p className="hand whitespace-pre-line leading-snug">{s.roman}</p>
+              <p className="hand whitespace-pre-line leading-snug">
+                <LafzText text={s.roman} />
+              </p>
               <div className="flex justify-between items-center text-xs mt-1">
                 <span className="opacity-70">— {s.poet}</span>
                 <button onClick={() => bayaaz.toggle(s)} className="opacity-60 hover:opacity-100">

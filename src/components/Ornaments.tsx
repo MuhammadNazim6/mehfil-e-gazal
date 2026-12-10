@@ -137,3 +137,45 @@ export function PaisleyBorder({ flip = false }: { flip?: boolean }) {
     </div>
   );
 }
+
+/**
+ * Shamaa-e-mehfil: the candle of the gathering. `left` (0..1) is how much wax remains;
+ * when `out` it stops burning and a thread of smoke rises instead.
+ */
+export function Shamaa({ left, out = false, className }: { left: number; out?: boolean; className?: string }) {
+  const full = 92; // wax height when new
+  const h = r2(Math.max(6, full * Math.min(1, Math.max(0, left))));
+  const top = 138 - h;
+  return (
+    <svg viewBox="0 0 60 160" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="wax" x1="0" x2="1">
+          <stop offset="0%" stopColor="#e8d8b8" />
+          <stop offset="45%" stopColor="#fff6e2" />
+          <stop offset="100%" stopColor="#cdb88f" />
+        </linearGradient>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffd56b" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ff9a1f" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {!out && <circle cx="30" cy={top - 12} r="26" fill="url(#halo)" className="shamaa-halo" />}
+      {/* wax, with a drip or two */}
+      <rect x="20" y={top} width="20" height={h} rx="3" fill="url(#wax)" style={{ transition: "y 1.5s, height 1.5s" }} />
+      <path d={`M24 ${top + 1} q-2 8 0 14 q2 -6 1 -14z`} fill="#fff6e2" opacity="0.8" />
+      <line x1="30" y1={top} x2="30" y2={top - 5} stroke="#2b1a12" strokeWidth="1.4" />
+      {out ? (
+        <path className="shamaa-smoke" d={`M30 ${top - 6} c-6 -10 6 -16 0 -26 c-5 -8 4 -14 1 -22`} stroke="#c9c0b0" strokeWidth="1.5" fill="none" />
+      ) : (
+        <g className="shamaa-flame" style={{ transformOrigin: `30px ${top - 4}px` }}>
+          <path d={`M30 ${top - 26} C37 ${top - 15} 36 ${top - 6} 30 ${top - 3} C24 ${top - 6} 23 ${top - 15} 30 ${top - 26} Z`} fill="#ffb627" />
+          <path d={`M30 ${top - 17} C33 ${top - 11} 33 ${top - 6} 30 ${top - 4} C27 ${top - 6} 27 ${top - 11} 30 ${top - 17} Z`} fill="#fff3b0" />
+        </g>
+      )}
+      {/* brass stand */}
+      <ellipse cx="30" cy="140" rx="20" ry="5" fill="#b8862f" />
+      <path d="M22 142 L26 152 L34 152 L38 142 Z" fill="#9a6d22" />
+      <ellipse cx="30" cy="154" rx="16" ry="4" fill="#c9a14a" />
+    </svg>
+  );
+}

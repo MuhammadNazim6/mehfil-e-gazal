@@ -20,7 +20,7 @@ export type Sher = {
 };
 
 export type Mood = "ishq" | "judaai" | "yaadein" | "zindagi" | "ibaadat";
-export type Category = "ghalib" | "gulzar" | "filmi" | "ghazal" | "bhakti";
+export type Category = "ghalib" | "gulzar" | "filmi" | "ghazal" | "bhakti" | "mehmaan";
 
 export type Song = {
   id: string;
@@ -44,6 +44,19 @@ const C = "Chitra Singh";
 const SERIAL = "Mirza Ghalib (TV serial)";
 
 export const songs: Song[] = [
+  // ---------------- Mehmaan: guests of the mehfil, not Jagjit Singh ----------------
+  {
+    id: "jaane-chaman",
+    title: "Jaan-e-Chaman Shola Badan",
+    source: "Gumnaam (music: Shankar-Jaikishan)",
+    year: 1965,
+    singers: "Mohammed Rafi & Sharda",
+    mood: "ishq",
+    category: "mehmaan",
+    youtubeId: "H5rLzVNMxRM",
+    note: "A guest opens the evening: Rafi sahab and Sharda, a playful duet from the thriller Gumnaam.",
+  },
+
   // ---------------- Ghalib ----------------
   {
     id: "hazaaron-khwahishen",
@@ -1042,6 +1055,17 @@ export type Daur = {
 
 export const mehfil: Daur[] = [
   {
+    id: "aaghaaz",
+    name: "Aaghaaz",
+    title: "Mehmaan ki Awaaz",
+    nizamat: [
+      "Mehfil sajne se pehle, ek mehmaan ki awaaz.",
+      "Saal 1965, film Gumnaam. Rafi sahab aur Sharda, aur Shankar-Jaikishan ki dhun.",
+      "Iske baad shamaa Jagjit Singh ki taraf badhegi.",
+    ],
+    songs: pick(["jaane-chaman"]),
+  },
+  {
     id: "ghalib",
     name: "Pehla Daur",
     title: "Ghalib ki Dilli",
@@ -1091,6 +1115,7 @@ export const categories: Record<Category, string> = {
   filmi: "Filmi",
   ghazal: "Ghazal",
   bhakti: "Bhakti",
+  mehmaan: "Mehmaan",
 };
 
 export const moods: Record<Mood, { label: string; urdu: string; color: string; ask: string }> = {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Kalam, Noto_Nastaliq_Urdu, Rozha_One } from "next/font/google";
 import "./globals.css";
 
@@ -10,7 +10,10 @@ const urdu = Noto_Nastaliq_Urdu({ variable: "--font-urdu", subsets: ["arabic"], 
 export const metadata: Metadata = {
   title: "Mehfil-e-Ghazal · Jagjit Singh & Gulzar",
   description: "An evening of ghazals: Jagjit Singh, Gulzar, Ghalib and a long night.",
+  appleWebApp: { capable: true, title: "Mehfil", statusBarStyle: "black-translucent" },
 };
+
+export const viewport: Viewport = { themeColor: "#1a0f14" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

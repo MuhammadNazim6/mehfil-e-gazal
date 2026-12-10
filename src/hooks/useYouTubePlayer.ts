@@ -12,6 +12,7 @@ type YTPlayer = {
   seekTo(sec: number, allowSeekAhead: boolean): void;
   getCurrentTime(): number;
   getDuration(): number;
+  setVolume(v: number): void;
 };
 declare global {
   interface Window {
@@ -126,5 +127,7 @@ export function useYouTubePlayer(onEnded: () => void, onError: (videoId: string)
     play: () => player.current?.playVideo(),
     pause: () => player.current?.pauseVideo(),
     seek: (s: number) => player.current?.seekTo(s, true),
+    /** 0..1 */
+    setVolume: (v: number) => player.current?.setVolume(Math.round(v * 100)),
   };
 }
